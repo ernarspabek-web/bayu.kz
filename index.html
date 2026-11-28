@@ -4764,7 +4764,7 @@ const nf=new Intl.NumberFormat('ru-RU');
 function F(n){n=Math.round(n);const a=Math.abs(n);let s;if(a>=1e9)s=(n/1e9).toFixed(2)+' млрд';else if(a>=1e6)s=(n/1e6).toFixed(a>=1e7?1:2)+' млн';else if(a>=1e4)s=Math.round(n/1e3)+' мың';else s=nf.format(n);return s+' ₸'}
 function FF(n){return nf.format(Math.round(n))+' ₸'}
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const LS='bayu_city_v1',LQ='bayu_city_q';
+const LS='bayu_city_v1',LQ='bayu_city_q2';
 const DAYLEN=14;
 const IT=['raw','part','prod','mach'];
 const IN={raw:'Шикізат',part:'Жартылай фабрикат',prod:'Дайын тауар',mach:'Өнеркәсіп өнімі'};
@@ -4901,7 +4901,8 @@ const QS=[{n:'Төмен',sh:1024,ts:512,shadow:false},{n:'Орта',sh:2048,ts:
 function qPR(i){const dpr=window.devicePixelRatio||1;if(i===0)return Math.min(dpr,0.8);if(i===1)return Math.min(dpr,1);if(i===2)return clamp(Math.max(dpr,2),2,2.5);return clamp(3840/Math.max(320,innerWidth),2,3)}
 const T={},M={},ANIM=[],COL=[],IP=[],EMIT=[],BLD={},LOT={},SALE={};
 const R7=rng(7);
-function ctex(w,h,draw,rep,noSrgb){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);
+function ctex(w,h,draw,rep,noSrgb){let c=document.createElement('canvas');c.width=w;c.height=h;let g=c.getContext('2d');draw(g,w,h);
+ const cap=isTouch?512:(QL>=2?2048:1024),mx=Math.max(w,h);if(mx>cap){const k=cap/mx,c2=document.createElement('canvas');c2.width=Math.max(1,Math.round(w*k));c2.height=Math.max(1,Math.round(h*k));const g2=c2.getContext('2d');g2.imageSmoothingQuality='high';g2.drawImage(c,0,0,c2.width,c2.height);c.width=c.height=0;c=c2;g=g2}
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);t.anisotropy=ANISO;if(!noSrgb)t.encoding=THREE.sRGBEncoding;t.userData={c:c,g:g};return t}
 function spk(g,w,h,n,cols,sz,r){r=r||R7;for(let i=0;i<n;i++){g.fillStyle=cols[(r()*cols.length)|0];const s=r()*sz+.5;g.fillRect(r()*w,r()*h,s,s)}}
 function stains(g,w,h,n,col,r){r=r||R7;for(let i=0;i<n;i++){const x=r()*w,y=r()*h,rad=20+r()*90;const gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-rad,y-rad,rad*2,rad*2)}}
@@ -5250,7 +5251,7 @@ function setupDock(id,kind,g){const pl=PL[id],cf=DCFG[id],W=pl.W,D=pl.D,side=cf[
    fph=(tw/(WT/3))%1;const q=fph<.5?fph*2:(1-fph)*2;const px=fa[0]+(fb[0]-fa[0])*q,pz=fa[1]+(fb[1]-fa[1])*q;wg.position.set(px,0,pz);
    const mv=fph<.5?1:-1;wg.rotation.y=(pl.f===1?0:Math.PI)+(mv>0?0:Math.PI);pal.visible=kind==='raw'?mv>0:mv<0;
    if(tw>=WT){st=3;wg.visible=false}}
-  else{v=clamp(2+(s-sStop)*.8,2,10);s+=v*dt;if(s>=path.L-.05){st=0;B.busy=0;tr.g.visible=false;idle=14-clamp(S.b[id].w/BDM[id].maxW,0,1)*8+Math.random()*6}}
+  else{v=clamp(2+(s-sStop)*.8,2,10);s+=v*dt;if(s>=path.L-.05){st=0;B.busy=0;tr.g.visible=false;idle=14-clamp((S.b[id]?S.b[id].w:0)/BDM[id].maxW,0,1)*8+Math.random()*6}}
   if(st!==0){pathAt(path,s,o);tr.g.position.set(o.x,0,o.z);tr.g.rotation.y=o.h;if(v)tr.wheels.forEach(w=>w.rotation.x+=dt*v*1.8)}})}
 function addDocks(id,g){const pl=PL[id],cf=DCFG[id],W=pl.W,D=pl.D;
  for(const kind of['raw','out']){const sx=cf[kind]==='L'?-1:1,zd=kind==='raw'?-D*.2:D*.2;
@@ -5446,7 +5447,7 @@ let stT=0,scT=0;
 function worldUpdate(dt,t){
  for(const id in S.b){const b=S.b[id];if(b.own&&b.bt<1&&BLD[id]){b.bt=Math.min(1,b.bt+dt/7);const e=1-Math.pow(1-b.bt,3);BLD[id].g.position.y=-(1-e)*(PL[id].H+1.5);if(b.bt>=1){BLD[id].g.position.y=0;feed('Құрылыс аяқталды: '+BDM[id].name,'lv');window.__workers(id)}}}
  if(S.house&&BLD.house){const b=BLD.house;S.houseBt=Math.min(1,(S.houseBt||0)+dt/9);b.g.position.y=-(1-(1-Math.pow(1-S.houseBt,3)))*10;if(S.houseBt>=1&&!S.houseDone){S.houseDone=1;if(window.__ending)window.__ending()}}
- ANIM.forEach(f=>f(t,dt));
+ ANIM.forEach(f=>{try{f(t,dt)}catch(e){if(!window.__ae){window.__ae=1;console.error(e)}}});
  for(const v of TRAF){v.p+=v.sp*dt*v.dir;if(v.p>260)v.p=-260;if(v.p<-260)v.p=260;
   if(v.kn){const k=v.kn;k.t+=dt;if(k.t<(k.T||2.6)){const dm=Math.pow(.35,dt);k.vx*=dm;k.vz*=dm;v.m.position.x+=k.vx*dt;v.m.position.z+=k.vz*dt;v.m.rotation.y+=k.sp*dt;k.sp*=Math.pow(.5,dt);k.y=Math.max(0,(k.y||0)+k.vy*dt);k.vy-=22*dt;if(k.y<=0){k.y=0;k.vy=Math.abs(k.vy)*.3>1?Math.abs(k.vy)*.3:0}v.m.position.y=k.y;v.m.rotation.z=Math.min(v.truck?1.5:1.2,k.t*2)*k.tilt;continue}
    if(k.t<(k.T||2.6)+.4){v.m.visible=false;continue}
@@ -6074,7 +6075,7 @@ function begin(fresh){if(started)return;if(!window.THREE){showErr('three.js жү
   S.stage=stageOf();started=true;$('ld').hidden=true;$('hud').hidden=false;mobileInit();initAudio();requestAnimationFrame(loop);if(!isTouch)lockPtr();
   if(!S.fl.intro){S.fl.intro=1;feed('Қош келдіңіз! Гараждағы верстакқа барып E басып тұрыңыз','lv')}}
  catch(e){console.error(e);$('ld').hidden=true;showErr('Ойын іске қосылмады: '+(e&&e.message||e)+'. Браузерде WebGL қосулы екенін тексеріңіз.')}},40)}
-(function boot(){let q=isTouch?1:2;try{const v=localStorage.getItem(LQ);if(v!==null)q=+v}catch(e){}$('q').value=String(q);
+(function boot(){let q=isTouch?0:1;try{const v=localStorage.getItem(LQ);if(v!==null)q=+v}catch(e){}$('q').value=String(q);
  $('go').onclick=()=>begin(false);if(hasSave()){$('go').textContent='Жалғастыру';$('newg').hidden=false;$('newg').onclick=()=>begin(true)}
  $('mbody').addEventListener('click',onClick);$('mbody').addEventListener('change',e=>{if(e.target.dataset.a==='as'||e.target.dataset.a==='ab')onClick(e)});
  document.querySelectorAll('#mh [data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;focusId=null;R()});$('mx').onclick=closeMenu;
